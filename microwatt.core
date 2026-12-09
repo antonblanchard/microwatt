@@ -159,6 +159,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     tools:
       vivado: {part : xc7a100tcsg324-1}
     toplevel : toplevel
@@ -216,6 +217,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litedram_acorn_cle_215, git_hash]
     tools:
       vivado: {part : xc7a200tsbg484-2}
@@ -255,6 +257,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [git_hash]
     tools:
       vivado: {part : xc7a200tsbg484-1}
@@ -277,6 +280,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litedram_nexys_video, liteeth_nexys_video, litesdcard_nexys_video, git_hash]
     tools:
       vivado: {part : xc7a200tsbg484-1}
@@ -343,6 +347,7 @@ targets:
       - has_uart1
       - has_fpu
       - has_btc
+      - mmu_trace_length
       - use_litesdcard
     generate: [git_hash]
     tools:
@@ -369,6 +374,7 @@ targets:
       - has_uart1
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litedram_arty, liteeth_arty, litesdcard_arty, git_hash]
     tools:
       vivado: {part : xc7a100ticsg324-1L}
@@ -392,6 +398,7 @@ targets:
       - has_uart1
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litedram_nexys_video, liteeth_nexys_video, git_hash]
     tools:
       vivado: {part : xc7a100tfgg484-1}
@@ -414,6 +421,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litesdcard_wukong-v2, git_hash]
     tools:
       vivado: {part : xc7a100tfgg676-1}
@@ -436,6 +444,7 @@ targets:
       - uart_is_16550
       - has_fpu
       - has_btc
+      - mmu_trace_length
     generate: [litedram_wukong-v2, liteeth_wukong-v2, litesdcard_wukong-v2, git_hash]
     tools:
       vivado: {part : xc7a100tfgg676-1}
@@ -570,6 +579,12 @@ parameters:
     description : Include a branch target cache in the core
     paramtype   : generic
     default     : true
+
+  mmu_trace_length:
+    datatype    : int
+    description : Number of entries in the MMU page-walk trace array (0 = none); 2048 entries use 13 block RAM tiles
+    paramtype   : generic
+    default     : 0
 
   disable_flatten_core:
     datatype    : bool
