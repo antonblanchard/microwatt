@@ -3,7 +3,7 @@
 # This script builds a git.vhdl which contains info on the SHA1 and
 # dirty status of your git tree.  It always builds but only replaces
 # the file if it's changed. This way we can use Makefile $(shell ..)
-# to build it which happens before make does it's dependancy checks.
+# to build it which happens before make does it's dependency checks.
 #
 
 dirty="0"
