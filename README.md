@@ -143,6 +143,22 @@ fusesoc run --build --target=pynq_z2 microwatt --ram_init_file=/path/to/microwat
 vivado -mode batch -source /path/to/microwatt/scripts/program_pynq_z2.tcl -tclargs build/microwatt_0/pynq_z2-vivado/microwatt_0.bit
 ```
 
+The `pynq_z2_ps` target has the console on the USB serial port instead, so no
+adapter is needed. It includes the ARM processing system of the Zynq, where a
+small program in `pynq_z2_ps/uart_bridge` copies characters between Microwatt
+and the USB port. Building the program needs an `arm-none-eabi` toolchain, and
+loading it needs `xsdb`, which comes with Vivado. From the top of the microwatt
+tree:
+
+```
+make -C pynq_z2_ps/uart_bridge
+fusesoc --cores-root . run --build --target=pynq_z2_ps microwatt --ram_init_file=hello_world/hello_world.hex
+xsdb scripts/run_pynq_z2_ps.tcl
+```
+
+The console is the second serial port of the board (`/dev/ttyUSB1`, 115200).
+Open it before running the last command to see the first output.
+
 ## Linux on Microwatt
 
 Mainline Linux supports Microwatt as of v5.14. The Arty A7 is the best tested

@@ -133,6 +133,13 @@ filesets:
       - fpga/clk_gen_mcmm.vhd : {file_type : vhdlSource-2008}
       - fpga/top-generic.vhdl : {file_type : vhdlSource-2008}
 
+  pynq_z2_ps:
+    files:
+      - fpga/pynq_z2_ps.xdc : {file_type : xdc}
+      - fpga/clk_gen_mcmm.vhd : {file_type : vhdlSource-2008}
+      - fpga/pynq_z2_ps/bd.tcl : {file_type : tclSource}
+      - fpga/top-pynq-z2-ps.vhdl : {file_type : vhdlSource-2008}
+
   litedram:
       depend : [":microwatt:litedram"]
 
@@ -470,6 +477,26 @@ targets:
   pynq_z2:
     default_tool: vivado
     filesets: [core, pynq_z2, soc, fpga, debug_xilinx, uart16550, xilinx_specific]
+    parameters :
+      - memory_size
+      - ram_init_file
+      - reset_low=false
+      - clk_input=125000000
+      - clk_frequency=50000000
+      - disable_flatten_core
+      - log_length=512
+      - has_dmi_counters
+      - uart_is_16550
+      - has_fpu=true
+      - has_btc=true
+    generate: [git_hash]
+    tools:
+      vivado: {part : xc7z020clg400-1}
+    toplevel : toplevel
+
+  pynq_z2_ps:
+    default_tool: vivado
+    filesets: [core, pynq_z2_ps, soc, fpga, debug_xilinx, uart16550, xilinx_specific]
     parameters :
       - memory_size
       - ram_init_file
