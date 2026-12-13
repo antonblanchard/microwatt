@@ -122,6 +122,27 @@ You should then be able to see output via the serial port of the board (/dev/tty
 fusesoc run --target=nexys_video microwatt
 ```
 
+### PYNQ-Z2
+
+The `pynq_z2` target uses only the programmable logic of the Zynq-7020 and
+runs Microwatt from block RAM at 50 MHz. The USB serial port on the board is
+wired to the ARM side of the chip, so the console is on the Arduino header and
+needs a 3.3V USB serial adapter:
+
+| Arduino pin | Signal      | Adapter |
+|-------------|-------------|---------|
+| D1          | `uart0_txd` | RX      |
+| D0          | `uart0_rxd` | TX      |
+| GND         |             | GND     |
+
+Set jumper JP1 to JTAG, then build and load the bitstream. BTN0 is the reset
+button.
+
+```
+fusesoc run --build --target=pynq_z2 microwatt --ram_init_file=/path/to/microwatt/hello_world/hello_world.hex
+vivado -mode batch -source /path/to/microwatt/scripts/program_pynq_z2.tcl -tclargs build/microwatt_0/pynq_z2-vivado/microwatt_0.bit
+```
+
 ## Linux on Microwatt
 
 Mainline Linux supports Microwatt as of v5.14. The Arty A7 is the best tested
