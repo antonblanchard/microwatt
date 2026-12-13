@@ -58,6 +58,24 @@ architecture rtl of clock_generator is
                 report "Unsupported output frequency" severity failure;
                 return bad_settings;
             end case;
+        when 125000000 =>
+            case output_hz is
+            when 100000000 =>
+                return (clkin_period  => 8.0,
+                        clkfbout_mult => 8.0,
+                        clkout_divide => 10.0,
+                        divclk_divide => 1,
+                        force_rst     => '0');
+            when  50000000 =>
+                return (clkin_period  => 8.0,
+                        clkfbout_mult => 8.0,
+                        clkout_divide => 20.0,
+                        divclk_divide => 1,
+                        force_rst     => '0');
+            when others =>
+                report "Unsupported output frequency" severity failure;
+                return bad_settings;
+            end case;
         when 12000000 =>
             case output_hz is
             when 100000000 =>
