@@ -248,6 +248,72 @@ int resv_test_3(void)
 	return 0;
 }
 
+/* test the second half of lq when the load of another line completes */
+#define WAYSIZE	4096
+#define NLINES	8
+
+static unsigned long area[NLINES][WAYSIZE / sizeof(unsigned long)]
+	__attribute__((__aligned__(WAYSIZE)));
+
+static void touch(unsigned long *p)
+{
+	__asm__ volatile("ld 7,0(%0); sync" : : "b" (p) : "r7", "memory");
+}
+
+static void flush(unsigned long *p)
+{
+	__asm__ volatile("dcbf 0,%0; sync" : : "r" (p) : "memory");
+}
+
+/* load from miss, n other instructions, lq from hit */
+#define LOAD_LQ(n)							\
+	case n:								\
+		__asm__ volatile("sync; ld 7,0(%3); .rept " #n "; nop; .endr;" \
+				 "lq 8,0(%2); mr %0,9; mr %1,8"		\
+				 : "=&r" (lo), "=&r" (hi)		\
+				 : "b" (hit), "b" (miss)		\
+				 : "r7", "r8", "r9", "memory");		\
+		break
+
+int resv_test_4(void)
+{
+	unsigned long *hit, *miss, lo, hi;
+	unsigned long i, n;
+
+	for (i = 0; i < NLINES; ++i) {
+		area[i][0] = 1ul << i;
+		area[i][1] = 0x100ul << i;
+	}
+	/* each distance four times, then all of them once more */
+	for (i = 0; i < 16 * NLINES; ++i) {
+		n = (i / 4) % 16;
+		/* two lines of one set, one of them for the lq */
+		touch(area[0]);
+		touch(area[1]);
+		touch(area[0]);
+		hit = area[i & 1];
+		/*
+		 * a line of another set; hit changes between the ways,
+		 * so one of the two is the other way
+		 */
+		miss = &area[2][8 * (1 + n)];
+		flush(miss);
+		touch(&area[3 + ((i >> 1) & 1)][8 * (1 + n)]);
+		lo = hi = 0;
+		switch (n) {
+		LOAD_LQ(0); LOAD_LQ(1); LOAD_LQ(2); LOAD_LQ(3);
+		LOAD_LQ(4); LOAD_LQ(5); LOAD_LQ(6); LOAD_LQ(7);
+		LOAD_LQ(8); LOAD_LQ(9); LOAD_LQ(10); LOAD_LQ(11);
+		LOAD_LQ(12); LOAD_LQ(13); LOAD_LQ(14); LOAD_LQ(15);
+		}
+		if (lo != hit[0])
+			return 0x100 + n;
+		if (hi != hit[1])
+			return 0x200 + n;
+	}
+	return 0;
+}
+
 int fail = 0;
 
 void do_test(int num, int (*test)(void))
@@ -273,6 +339,7 @@ int main(void)
 	do_test(1, resv_test_1);
 	do_test(2, resv_test_2);
 	do_test(3, resv_test_3);
+	do_test(4, resv_test_4);
 
 	return fail;
 }
