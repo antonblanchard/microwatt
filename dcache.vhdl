@@ -1245,8 +1245,11 @@ begin
     end process;
 
     -- RAM write data and select multiplexers
-    ram_wr_data <= r1.req.data when r1.write_bram = '1' or r1.dcbz = '1' else
-                   wishbone_in.dat;
+    -- A dcbz completes before its line has been written, so by then r1.req
+    -- can hold the next request.  Hence write zeroes rather than r1.req.data.
+    ram_wr_data <= r1.req.data when r1.write_bram = '1' else
+                   wishbone_in.dat when r1.dcbz = '0' else
+                   (others => '0');
     ram_wr_select <= r1.req.byte_sel when r1.write_bram = '1' else
                      (others => '1');
 
@@ -1343,7 +1346,11 @@ begin
 
             data_out := (others => '0');
             if req_is_hit = '0' then
-                data_out := wishbone_in.dat;
+                -- A load that waits for a row which dcbz is writing gets zeroes,
+                -- as the acknowledge carries no read data
+                if r1.dcbz = '0' then
+                    data_out := wishbone_in.dat;
+                end if;
             else
                 for w in 0 to NUM_WAYS-1 loop
                     data_out := andor(req_hit_ways(w), cache_out(w), data_out);
