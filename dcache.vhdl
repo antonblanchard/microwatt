@@ -1767,7 +1767,6 @@ begin
                             -- if the first half hit this line.
                             r1.prev_hit <= r1.prev_hit_reload;
                             r1.prev_way <= r1.store_way;
-                            r1.prev_hit_ways <= r1.store_ways;
                             r1.state <= IDLE;
 			end if;
 
