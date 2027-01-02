@@ -257,3 +257,77 @@ test_dcbz_near_store:
 	or	%r3,%r3,%r9
 
 	blr
+
+	# A load from the line that a dcbz is still writing to memory must
+	# return zero.
+	.balign	32
+.global test_dcbz_then_load
+test_dcbz_then_load:
+	li	%r0,-1
+	addi	%r10,%r1,-128
+	# cacheline align stack pointer
+	srdi	%r10,%r10,6
+	sldi	%r10,%r10,6
+
+	std	%r0,0(%r10)
+	std	%r0,8(%r10)
+	std	%r0,16(%r10)
+	std	%r0,24(%r10)
+	std	%r0,32(%r10)
+	std	%r0,40(%r10)
+	std	%r0,48(%r10)
+	std	%r0,56(%r10)
+	ld	%r0,0(%r10)
+	sync
+
+	dcbz	0,%r10
+	ld	%r3,56(%r10)
+
+	blr
+
+	# A store that follows a dcbz must not change the line that the dcbz
+	# clears, apart from the bytes that it writes.
+	.balign	32
+.global test_dcbz_then_store
+test_dcbz_then_store:
+	li	%r0,-1
+	addi	%r10,%r1,-128
+	# cacheline align stack pointer
+	srdi	%r10,%r10,6
+	sldi	%r10,%r10,6
+
+	std	%r0,0(%r10)
+	std	%r0,8(%r10)
+	std	%r0,16(%r10)
+	std	%r0,24(%r10)
+	std	%r0,32(%r10)
+	std	%r0,40(%r10)
+	std	%r0,48(%r10)
+	std	%r0,56(%r10)
+	ld	%r0,0(%r10)
+	sync
+
+	li	%r3,0xa5
+	dcbz	0,%r10
+	# Store to the next cacheline
+	std	%r3,64(%r10)
+	sync
+
+	ld	%r0,0(%r10)
+	ld	%r3,8(%r10)
+	ld	%r4,16(%r10)
+	ld	%r5,24(%r10)
+	ld	%r6,32(%r10)
+	ld	%r7,40(%r10)
+	ld	%r8,48(%r10)
+	ld	%r9,56(%r10)
+
+	or	%r3,%r3,%r0
+	or	%r3,%r3,%r4
+	or	%r3,%r3,%r5
+	or	%r3,%r3,%r6
+	or	%r3,%r3,%r7
+	or	%r3,%r3,%r8
+	or	%r3,%r3,%r9
+
+	blr
